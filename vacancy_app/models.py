@@ -16,7 +16,12 @@ class Vacancy(models.Model):
     
     def __str__(self):
         return self.title
-    
+
+
+class PhoneCountryCode(models.Model):
+    country = models.CharField(max_length=100)
+    code = models.CharField(max_length=4)
+
 
 class Applications(models.Model):
     fullname = models.CharField(max_length=100)

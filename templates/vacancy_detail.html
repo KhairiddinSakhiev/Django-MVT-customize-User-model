@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Vacancies
+{% endblock title %}
+
+{% block main %}
+
+
+
+      <h2> {{vacancy.id}} </h2>
+      <h2> {{vacancy.title}} </h2>
+      <h2> {{vacancy.description}} </h2>
+      <h2> {{vacancy.company_name}} </h2>
+      <h2> {{vacancy.salary}} </h2>
+      <h2> {{vacancy.work_format}} </h2>
+      <a href="{% url 'vacancy_update' vacancy.id %}" style="background-color: gray; padding: 8px 10px; border-radius: 5px; text-decoration: none; color: white;">Update</a>
+      <a href="{% url 'vacancy_delete' vacancy.id %}" style="background-color: red; padding: 8px 10px; border-radius: 5px; text-decoration: none; color: white;">Delete</a>
+      <a href="{% url 'vacancy_list' %}" style="background-color: green; padding: 8px 10px; border-radius: 5px; text-decoration: none; color: white;">Go back</a>
+
+{% endblock main %}

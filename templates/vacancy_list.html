@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Vacancies
+{% endblock title %}
+
+{% block main %}
+<form method="get">
+  <input type="search" name="search" placeholder="type to search">
+  <input type="submit" value="🔎">
+</form>
+
+<form method="get">
+  <input type="number" name="from_salary" placeholder="from">
+  <input type="number" name="to_salary" placeholder="to">
+  <input type="submit" value="Filter">
+</form>
+  <div class="vacancy">
+    {% for vacancy in vacancies %}
+      <h2> {{vacancy.id}} </h2>
+      <h2> {{vacancy.title}} </h2>
+      <h2> {{vacancy.description}} </h2>
+      <h2> {{vacancy.company_name}} </h2>
+      <h2> {{vacancy.salary}} </h2>
+      <h2> {{vacancy.work_format}} </h2>
+      <hr width="300px">
+    {% endfor %}
+  </div>
+{% endblock main %}

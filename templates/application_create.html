@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Create
+{% endblock title %}
+
+{% block main %}
+{% if error %}
+  <p style="color: red;"> {{error}} </p>
+{% endif %}
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    <label for="">FullName</label>
+    <input type="text" name="fullname" value="{{fullname}}"><br>
+    
+    <label for="">Phone Number</label>
+    <select name="country_code" id="">
+      {% for code in country_code_list %}
+        <option value="{{code.code}}">{{code.code}} {{code.country}} </option>
+      {% endfor %}
+    </select>
+    <input type="text" name="phone_number" value="{{phone_number}}"><br>
+
+    <label for="">Description</label>
+    <input type="text" name="description" value="{{description}}"><br>
+
+    <label for="">CV</label>
+    <input type="file" name="cv"><br>
+    <input type="submit" value="Save">
+  </form>
+{% endblock main %}
