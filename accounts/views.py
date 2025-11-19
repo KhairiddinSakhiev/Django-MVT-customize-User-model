@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, HttpResponse
-from django.contrib.auth.models import User
+from .models import CustomUser as User
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.hashers import make_password
 
@@ -26,6 +26,7 @@ def register_view(request):
             })
         hash_password = make_password(password)
         user = User(username=username, email=email, password=hash_password)
+        # user = User.objects.create_user(username=username, email=email, password=password)
         user.save()
         return redirect("login")
 

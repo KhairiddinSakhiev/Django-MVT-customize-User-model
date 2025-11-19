@@ -61,6 +61,7 @@ def application_create_view(request, vacancy_id):
                                                                 "fullname":fullname, "phone_number":phone_number,
                                                                 "description":description, "country_code_list":phone_country_codes})
         application = Applications(fullname=fullname, phone_number=country_code+phone_number, cv=cv, description=description,vacancy=vacancy)
+        # Aplication.objects.create(fullname=fullname, phone_number=country_code+phone_number, cv=cv, description=description,vacancy=vacancy)
         application.save()
         return redirect('/')
     
