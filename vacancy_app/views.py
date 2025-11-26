@@ -1,15 +1,12 @@
-from django.shortcuts import render, HttpResponse, redirect
+from django.shortcuts import render, HttpResponse, redirect, get_object_or_404
+from django.http import HttpResponseForbidden, HttpResponse, Http404
 from .models import *
+from django.contrib.auth.decorators import permission_required, login_required
 
 
 
 def vacancy_list_view(request):
-    vacancies = Vacancy.objects.all()
-    # vacancies = Vacancy.objects.filter(company_name__icontains="T")
-    # vacancies = Vacancy.objects.filter(id__in=[3,4,7])
-    # vacancies = Vacancy.objects.filter(id__range=[3,7])
-    # vacancies = Vacancy.objects.filter(salary__gt=    1000)
-    # vacancies = Vacancy.objects.filter(created_at__day__lt=17, id=4)
+    vacancies = Vacancy.objects.all().order_by("-id")
     q = request.GET.get("search", None)
     if q:
         vacancies = vacancies.filter(title__icontains=q)
@@ -21,18 +18,11 @@ def vacancy_list_view(request):
     to_salary = request.GET.get("to_salary", None)
     if from_salary:
         vacancies = vacancies.filter(salary__lte=to_salary)
-    
-    # vacancy = Vacancy.objects.filter(id=3).first()
-    # vacancy = Vacancy.objects.get(company_name="Youtube")
-    
-    # print("vacancy : ", vacancy)
-    
-    
+        
     return render(request, "vacancy_list.html", context={"vacancies": vacancies})
 
 
 def application_create_view(request, vacancy_id):
-    print("First step ------ ")
     vacancy =  Vacancy.objects.filter(id = vacancy_id).first()
     phone_country_codes = PhoneCountryCode.objects.all()
     if not vacancy:
@@ -74,9 +64,13 @@ def vacancy_detail_view(request, pk):
    
     
 def vacancy_update_view(request, pk):
-    vacancy = Vacancy.objects.filter(id=pk).first()
-    if not vacancy:
-        return HttpResponse("404 vacancy with this id not found")
+    if not request.user.is_authenticated:
+        return HttpResponseForbidden("Login required!")
+    vacancy = get_object_or_404(Vacancy, pk=pk)
+    print("permission: ",request.user.has_perm("vacancy_app.change_vacancy"))
+    if not request.user.has_perm("vacancy_app.change_vacancy"):
+        return HttpResponseForbidden("You don't have access to edit vacancy")
+    
     if request.method == "GET":
         work_format = dict(Vacancy.WORK_FORMAT) 
         print(work_format)       
@@ -95,7 +89,27 @@ def vacancy_update_view(request, pk):
     
 
 
-   
+
+def custom_permission_required(permissions:list):
+    def has_perm(func):
+        def wrapper(request, *args, **kwargs):
+            role_permissions = set(request.user.groups.values_list("permissions__codename", flat=True))
+            user_permissions = role_permissions | set(request.user.user_permissions.values_list("codename", flat=True))
+            print(user_permissions)
+            for req_per in permissions:
+                print(req_per, user_permissions)
+                if not req_per in user_permissions:
+                    return HttpResponseForbidden("You don't have access!")
+            response = func(request, *args, **kwargs)
+            return response
+        return wrapper
+    return has_perm
+            
+
+
+
+# @permission_required(["vacancy_app.delete_vacancy"], raise_exception=True)
+@custom_permission_required(permissions=["change_vacancy"])
 def vacancy_delete_view(request, pk):
     if request.user.is_authenticated:
         vacancy = Vacancy.objects.filter(id=pk).first()

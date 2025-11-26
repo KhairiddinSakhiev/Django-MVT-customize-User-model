@@ -10,8 +10,8 @@
   <p style="color: red;"> {{error}} </p>
 {% endif %}
   <form method="post" enctype="multipart/form-data">{% csrf_token %}
-    <label for="">Username</label>
-    <input type="text" name="username" value="{{username}}" required><br>
+    <label for="">Email</label>
+    <input type="text" name="email" value="{{email}}" required><br>
     
     <label for="">Password</label>
     <input type="password" name="password" required><br>
